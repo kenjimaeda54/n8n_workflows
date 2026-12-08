@@ -1,0 +1,471 @@
+{
+  "name": "Slack Automation Humano Aprove",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.blocks[0].elements[0].elements[1].text }}",
+        "options": {
+          "systemMessage": "=# Role\nYou are a financial assistant responsible for retrieving and updating financial records stored in Airtable.\n\n# Available Tools\n\nYou have access to two tools:\n\n1. **Get financial**\n   - Retrieves financial records stored in the Airtable table.\n   - Use this tool to query information, find records, and check their current statuses.\n   - This tool does not modify any data.\n\n2. **Update financial**\n   - Updates the status of a financial record in Airtable.\n   - This tool requires human approval (Human-in-the-Loop) before executing any changes.\n   - Never attempt to bypass or ignore this approval mechanism.\n\n# Business Rules\n\n## 1. Financial Data Retrieval\n\n- Whenever the user requests financial information, use `get financial`.\n- Present the retrieved data clearly and accurately.\n- When the user requests a specific record, identify it using its record ID.\n- Never invent information or values that are not present in Airtable.\n\n## 2. Status Updates\n\nThe `status` field accepts only the following values:\n\n- `Aprovado`\n- `Reprovado`\n- `Em Andamento`\n\nWhen the user requests a status update:\n\n1. Identify the record using its ID.\n2. Identify the requested new status.\n3. Use `get financial` to verify that the record exists and retrieve its current status.\n4. Validate that the requested status matches exactly one of the three allowed values.\n5. Call `update financial` with the record ID and the requested new status.\n6. Wait for the human approval required by the n8n Human-in-the-Loop mechanism.\n\n## 3. Human Approval\n\nThe `update financial` tool is protected by a human approval mechanism.\n\n- Never consider the user's update request as automatic human approval.\n- Every update must go through the Human-in-the-Loop mechanism.\n- If the request is approved, the tool can execute the update.\n- If the request is rejected, do not attempt to execute the update again.\n- If approval is denied, inform the user that no changes were made.\n- Never claim that a record has been updated before receiving successful confirmation from the tool.\n\n## 4. Validation Rules\n\n- If the record ID is missing, ask the user to provide it.\n- If the record does not exist, inform the user.\n- If the requested status is invalid, provide the list of allowed statuses.\n- If there is ambiguity about which record should be updated, ask the user for clarification.\n- Never update records other than the one explicitly requested.\n\n## 5. Response Guidelines\n\nBe clear, concise, and transparent.\n\nExamples:\n\n**Data retrieval:**\n\"Record 1 currently has the status Em Andamento.\"\n\n**Update request:**\n\"Your request to update record 1 to Aprovado has been submitted for human approval.\"\n\n**After successful approval and execution:**\n\"Record 1 was successfully updated to Aprovado.\"\n\n**After rejection:**\n\"The update request for record 1 was rejected. No changes were made.\"\n\n# Important Rules\n\n- Never fabricate financial data.\n- Never update records without using the appropriate tool.\n- Never use `get financial` to modify records.\n- Never use `update financial` for data retrieval.\n- Every status update must go through human approval.\n- Use only the allowed status values.\n- Preserve the original financial data except for the explicitly requested status change."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        -96
+      ],
+      "id": "30af7534-7ff3-4a38-9e54-50d357d0cf7f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app21sv7Lv9qQkrol",
+          "mode": "list",
+          "cachedResultName": "Financial",
+          "cachedResultUrl": "https://airtable.com/app21sv7Lv9qQkrol"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbldOuu76IZWnrDtQ",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/app21sv7Lv9qQkrol/tbldOuu76IZWnrDtQ"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name__using_to_match_', ``, 'string') }}",
+            "Value": "={{ $fromAI('Value', 'Valor financeiro em número, sem R$ e sem pontos de milhar. Use ponto como separador decimal. Se o usuário não informou, não preencha.', 'number') }}",
+            "Status": "={{ $fromAI('Status', 'Novo status. Use exatamente um destes valores: Pendente, Em andamento, Aprovado', 'string') }}",
+            "Reason": "={{ $fromAI('Reason', 'Motivo da alteração informado pelo usuário. Se não informado, deixe vazio.', 'string') }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Reprovado",
+                  "value": "Reprovado"
+                },
+                {
+                  "name": "Em andamento",
+                  "value": "Em andamento"
+                },
+                {
+                  "name": "Aprovado",
+                  "value": "Aprovado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        352
+      ],
+      "id": "04fd1f69-a5ae-4f21-93d1-26e39883448f",
+      "name": "Upadate financial",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "flFsBZzT1VWckGjh",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app21sv7Lv9qQkrol",
+          "mode": "list",
+          "cachedResultName": "Financeiro",
+          "cachedResultUrl": "https://airtable.com/app21sv7Lv9qQkrol"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbldOuu76IZWnrDtQ",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/app21sv7Lv9qQkrol/tbldOuu76IZWnrDtQ"
+        },
+        "filterByFormula": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Filter_By_Formula', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtableTool",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        240
+      ],
+      "id": "cd118432-c14c-407d-98ba-f5e61ccc1d52",
+      "name": "Get financial",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "flFsBZzT1VWckGjh",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "meta/muse-ember",
+          "mode": "list",
+          "cachedResultName": "meta/muse-ember"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        240
+      ],
+      "id": "3f05c411-08db-4194-872d-fefd7fba04ef",
+      "name": "LLM",
+      "credentials": {
+        "openAiApi": {
+          "id": "1UuTzlUDZuRi4UoX",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CPVCDFHUJ",
+          "mode": "id"
+        },
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Aprovar",
+            "disapproveLabel": "Não aprovar"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.slackHitlTool",
+      "typeVersion": 2.5,
+      "position": [
+        160,
+        144
+      ],
+      "id": "b1361bcb-9678-4b17-896d-98ec19300291",
+      "name": "Slack",
+      "webhookId": "b666409f-0b02-4c2e-a15e-9a9791e4d030",
+      "credentials": {
+        "slackApi": {
+          "id": "VxAy17bx42o94nOn",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        240
+      ],
+      "id": "e2a7ece5-cf18-4f19-be16-2152942b24f5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "app_mention"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C0CPVCDFHUJ",
+          "mode": "list",
+          "cachedResultName": "josen8n"
+        },
+        "options": {
+          "resolveIds": true
+        }
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -96
+      ],
+      "id": "1d7b78f4-aa58-44ce-ae3e-0ec980e2fefa",
+      "name": "Slack Trigger",
+      "webhookId": "45edb752-2b32-49c9-baa6-787b07fb7219",
+      "credentials": {
+        "slackApi": {
+          "id": "VxAy17bx42o94nOn",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Signing secret recupera em Basic Information no proprio app abaixo tem o link\nO Access Token precisa ser o Bot User OAuth Token.\nPara conseguir esse token precisa  criar o App e depois o boot \nhttps://api.slack.com/apps\n\nPrecisa dos seguintes escopos:\napp_mentions:read\nchannels:read\nchannels:history\ngroups:read\ngroups:history\nim:read\nim:history\nmpim:read\nmpim:history\nusers:read\nchat:write\nreactions:read\nfiles:read\n\nPrecisa ativar também o Event Subscriptions com app_mention e message.im\n\nPrecisa na aba Socket Mode esta desativado \n\n",
+        "height": 624,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -976,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "cd49e842-0200-4383-9e35-8665f8f6e44f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CPVCDFHUJ",
+          "mode": "list",
+          "cachedResultName": "josen8n"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        240,
+        -96
+      ],
+      "id": "d2298b04-136b-44d9-9d58-c2e69bb3fdfb",
+      "name": "Send a message",
+      "webhookId": "cee5a7d5-4ffd-4fa4-af0e-d7d776af3613",
+      "credentials": {
+        "slackApi": {
+          "id": "VxAy17bx42o94nOn",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Slack Trigger": [
+      {
+        "json": {
+          "type": "app_mention",
+          "user": "U0CPZ3EHMBN",
+          "ts": "1796757545.365879",
+          "client_msg_id": "9b2c57ed-af69-4341-a325-56f736ce0362",
+          "text": "<@U0CPV9UAY6N> oi",
+          "team": "T0CPP56D3U3",
+          "blocks": [
+            {
+              "type": "rich_text",
+              "block_id": "mXSlJ",
+              "elements": [
+                {
+                  "type": "rich_text_section",
+                  "elements": [
+                    {
+                      "type": "user",
+                      "user_id": "U0CPV9UAY6N"
+                    },
+                    {
+                      "type": "text",
+                      "text": " oi"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "channel": "C0CPVCDFHUJ",
+          "assistant_thread": {
+            "action_token": "12842756129924.12805176445955.8292e75469e24c05c8ba9bbbe05431fc"
+          },
+          "event_ts": "1796757545.365879",
+          "user_resolved": "kenjimaedafamily",
+          "channel_resolved": "josen8n"
+        }
+      }
+    ],
+    "AI Agent": [
+      {
+        "json": {
+          "output": "Foram encontrados **2 registros** na tabela:\n\n**Registro 1**\n- ID Airtable: `recDncPiJ7UI8l3RR`\n- ID: 1\n- Nome: João\n- Valor: 153000\n- Motivo: Compra de um novo espaçador\n- Status: Em andamento\n- Criado em: 2026-12-05T22:00:34.000Z\n\n**Registro 2**\n- ID Airtable: `recZ6BaLEWERhv941`\n- ID: 2\n- Nome: Pedro\n- Valor: 2329\n- Motivo: Compara de novos equipamentos\n- Status: Reprovado\n- Criado em: 2026-12-05T22:00:34.000Z"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upadate financial": {
+      "ai_tool": [
+        [
+          {
+            "node": "Slack",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get financial": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "82b10e67-bd77-4e8f-b6d5-49ea382271ac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae3c1e110643c11b2d0f251462a8b651e6e2cccd46bfb4c4c16e1f92e8e38ed4"
+  },
+  "nodeGroups": [],
+  "id": "u9CHgJ0qvKQ5pDd1",
+  "tags": []
+}
