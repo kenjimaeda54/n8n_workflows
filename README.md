@@ -18,6 +18,7 @@ Coleção de workflows prontos para uso no [n8n](https://n8n.io) — automaçõe
   - [MCP Integrations](#mcp-integrations)
   - [Google Sheets](#google-sheets)
   - [RH & Recrutamento](#rh--recrutamento)
+  - [Slack + Human-in-the-Loop](#slack--human-in-the-loop)
   - [Utilitários](#utilitários)
 - [Como Usar](#como-usar)
 - [Pré-requisitos](#pré-requisitos)
@@ -29,7 +30,7 @@ Coleção de workflows prontos para uso no [n8n](https://n8n.io) — automaçõe
 
 ## Visão Geral
 
-Este repositório reúne **32 workflows** criados para o n8n, cobrindo desde automações simples (webhooks, e-mail) até sistemas complexos com **agentes de IA**, **RAG (Retrieval-Augmented Generation)** e **MCP (Model Context Protocol)**.
+Este repositório reúne **33 workflows** criados para o n8n, cobrindo desde automações simples (webhooks, e-mail) até sistemas complexos com **agentes de IA**, **RAG (Retrieval-Augmented Generation)** e **MCP (Model Context Protocol)**.
 
 ### Principais Recursos
 
@@ -44,6 +45,7 @@ Este repositório reúne **32 workflows** criados para o n8n, cobrindo desde aut
 | **RH & Recrutamento** | Análise automática de currículos com IA, scoring e integração via API |
 | **Seguros (RAG local)** | Ingestão e consulta de documentos de seguros em base vetorial local (ChromaDB + Ollama) |
 | **Email** | Envio/recebimento de e-mails com agente inteligente |
+| **Slack + HITL** | Assistente financeiro no Slack com aprovação humana (Human-in-the-Loop) para atualizações no Airtable |
 
 ---
 
@@ -176,6 +178,33 @@ A planilha de controle financeiro (`controle_financeiro`) deve seguir a estrutur
 |----------|-----------|:---:|
 | `analyze_resume.json` | Triagem automática de currículos: recebe uma candidatura via webhook (com autenticação JWT), baixa o PDF do currículo, extrai o texto e um agente de IA avalia a compatibilidade com as palavras-chave da vaga gerando um score (0–1). O resultado é gravado no Airtable, enviado por e-mail (Gmail) e retornado à API via callback HTTP. | 14 |
 
+### Slack + Human-in-the-Loop
+
+| Workflow | Descrição | Nós |
+|----------|-----------|:---:|
+| `Slack Automation Humano Aprove.json` | Assistente financeiro no Slack: ao ser mencionado em um canal, um agente de IA consulta registros no Airtable e responde no chat. Atualizações de status (Aprovado/Reprovado/Em Andamento) passam obrigatoriamente por aprovação humana via Slack (Human-in-the-Loop) antes de serem executadas. Inclui memória de conversa (10 mensagens). | 9 |
+
+#### Funcionalidades do Assistente Financeiro (Slack)
+
+| Funcionalidade | Exemplo |
+|----------------|---------|
+| Consultar registros | Mencionar o bot no canal pedindo os dados financeiros |
+| Atualizar status | Pedir a mudança de status de um registro — o bot envia uma mensagem com botões **Aprovar** / **Não aprovar** |
+| Aprovação humana | A atualização só é executada após aprovação; se rejeitada, nenhuma alteração é feita |
+
+> **Regra:** o agente nunca inventa dados financeiros, nunca atualiza registros sem aprovação e só aceita os status `Aprovado`, `Reprovado` e `Em Andamento`.
+
+#### Fluxo do Workflow
+
+```
+Slack Trigger (app_mention) → AI Agent → Send a message (Slack)
+
+AI Agent Tools:
+• Get financial (Airtable, somente leitura)
+• Update financial (Airtable) → Slack HITL (Aprovar / Não aprovar)
+• LLM (modelo de linguagem) + Simple Memory (10 mensagens)
+```
+
 ### Utilitários
 
 | Workflow | Descrição | Nós |
@@ -193,7 +222,7 @@ A planilha de controle financeiro (`controle_financeiro`) deve seguir a estrutur
 
 ### Instalação Global (recomendado)
 
-Para rodar o n8n localmente e ter acesso aos 32 workflows desta coleção, instale o n8n globalmente:
+Para rodar o n8n localmente e ter acesso aos 33 workflows desta coleção, instale o n8n globalmente:
 
 ```bash
 npm install -g n8n
@@ -252,6 +281,7 @@ n8n export:workflow --backup --output=./workflows
 | WhatsApp | Configuração do canal WhatsApp |
 | Controle Financeiro | Telegram Bot Token + Google Sheets OAuth2 + OpenAI API Key + OpenRouter Bearer Auth (para transcrição de áudio) |
 | Análise de Currículos | JWT Auth (webhook) + OpenRouter API + Gmail OAuth2 + Airtable Token + HTTP Bearer Auth (callback da API) |
+| Slack + Human-in-the-Loop | Slack account (Signing Secret + Bot User OAuth Token) + Airtable Token + OpenAI API Key |
 
 ### 6. Variáveis de Ambiente (n8n)
 
