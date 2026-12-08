@@ -45,7 +45,7 @@ Este repositório reúne **33 workflows** criados para o n8n, cobrindo desde aut
 | **RH & Recrutamento** | Análise automática de currículos com IA, scoring e integração via API |
 | **Seguros (RAG local)** | Ingestão e consulta de documentos de seguros em base vetorial local (ChromaDB + Ollama) |
 | **Email** | Envio/recebimento de e-mails com agente inteligente |
-| **Slack + HITL** | Assistente financeiro no Slack com aprovação humana (Human-in-the-Loop) para atualizações no Airtable |
+| **Slack + HITL** | Assistente financeiro no Slack com aprovação humana (Human-in-the-Loop) para atualizar `Reason`, `Value` e `Status` no Airtable |
 
 ---
 
@@ -182,17 +182,19 @@ A planilha de controle financeiro (`controle_financeiro`) deve seguir a estrutur
 
 | Workflow | Descrição | Nós |
 |----------|-----------|:---:|
-| `Slack Automation Humano Aprove.json` | Assistente financeiro no Slack: ao ser mencionado em um canal, um agente de IA consulta registros no Airtable e responde no chat. Atualizações de status (Aprovado/Reprovado/Em Andamento) passam obrigatoriamente por aprovação humana via Slack (Human-in-the-Loop) antes de serem executadas. Inclui memória de conversa (10 mensagens). | 9 |
+| `Slack Automation Humano Aprove.json` | Assistente financeiro no Slack: ao ser mencionado em um canal, um agente de IA consulta registros no Airtable e responde no chat. Permite atualizar os campos `Reason`, `Value` e `Status` (não altera `id` nem `Name`, que identifica o registro). Toda alteração passa obrigatoriamente por aprovação humana via Slack (Human-in-the-Loop). Inclui memória de conversa (10 mensagens). | 9 |
 
 #### Funcionalidades do Assistente Financeiro (Slack)
 
 | Funcionalidade | Exemplo |
 |----------------|---------|
 | Consultar registros | Mencionar o bot no canal pedindo os dados financeiros |
-| Atualizar status | Pedir a mudança de status de um registro — o bot envia uma mensagem com botões **Aprovar** / **Não aprovar** |
+| Atualizar registro | Pedir a alteração de `Reason`, `Value` e/ou `Status` de um registro — o bot envia uma mensagem com botões **Aprovar** / **Não aprovar** |
 | Aprovação humana | A atualização só é executada após aprovação; se rejeitada, nenhuma alteração é feita |
 
-> **Regra:** o agente nunca inventa dados financeiros, nunca atualiza registros sem aprovação e só aceita os status `Aprovado`, `Reprovado` e `Em Andamento`.
+**Campos atualizáveis:** `Reason` (motivo), `Value` (valor numérico, sem `R$` e sem pontos de milhar, usando ponto como separador decimal) e `Status` (um de `Aprovado`, `Reprovado`, `Em Andamento`). Os campos `id` e `Name` nunca são alterados — `Name` é usado para localizar o registro.
+
+> **Regra:** o agente nunca inventa dados financeiros, nunca atualiza registros sem aprovação e usa apenas os valores de status permitidos.
 
 #### Fluxo do Workflow
 
