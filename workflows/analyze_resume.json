@@ -350,57 +350,7 @@
       "name": "Sticky Note"
     }
   ],
-  "pinData": {
-    "Webhook --> Resume Url": [
-      {
-        "json": {
-          "headers": {
-            "host": "n8n.kenji.api.br",
-            "user-agent": "python-httpx/0.28.1",
-            "content-length": "723",
-            "accept": "*/*",
-            "accept-encoding": "gzip, br",
-            "authorization": "Bearer ***REMOVED-JWT***",
-            "cdn-loop": "cloudflare; loops=1",
-            "cf-connecting-ip": "2804:d45:889e:ef00:b8bf:b92d:66c4:12ec",
-            "cf-ipcountry": "BR",
-            "cf-ray": "a521ae3fcc26d95d-GIG",
-            "cf-visitor": "{\"scheme\":\"https\"}",
-            "cf-warp-tag-id": "1122cfe9-7d31-4799-9a36-13520ad09a6b",
-            "connection": "keep-alive",
-            "content-type": "application/json",
-            "x-forwarded-for": "2804:d45:889e:ef00:b8bf:b92d:66c4:12ec",
-            "x-forwarded-proto": "https"
-          },
-          "params": {},
-          "query": {},
-          "body": {
-            "application_public_id": "e2a0dcef-4740-485a-9c52-52daf61310ab",
-            "candidate_email": "kenjimaedafamily+27@gmail.com",
-            "candidate_name": "kenji",
-            "vacancy_title": "Frontend Developer",
-            "url_public_resume": "https://8a02fe6019e10d28dcff609644c01d30.r2.cloudflarestorage.com/resume/resumes/28719799012_79e79bcc-57bc-4d1a-87da-c1229cdef5d6_8da27376564a4a4482197a9bafb08b09.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0f6ee726ddbb735ecc5b195718da0781%2F20261029%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261029T110109Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&X-Amz-Signature=c726cea9805d3d1f38220dc4e942554093411e098d53c47191ac6d9ba99abab2",
-            "list_word_keys": [
-              "react",
-              "typescript",
-              "hooks",
-              "navigation",
-              "auth",
-              "mvvm",
-              "cokkie"
-            ]
-          },
-          "webhookUrl": "https://n8n.kenji.api.br/webhook/application_received",
-          "executionMode": "production",
-          "jwtPayload": {
-            "sub": "analyzes-resume-api",
-            "iat": 1793271669,
-            "exp": 1793271729
-          }
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "Webhook --> Resume Url": {
       "main": [
