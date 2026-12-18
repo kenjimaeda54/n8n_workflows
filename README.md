@@ -140,7 +140,7 @@ A planilha de controle financeiro (`controle_financeiro`) deve seguir a estrutur
 | Workflow | Descrição | Nós |
 |----------|-----------|:---:|
 | `Rag-with-chatbot.json` | Chatbot com RAG para respostas contextuais | 9 |
-| `RAG-App-with-ChatBoot-Q&A---Gold-Smith.json` | Aplicação RAG Q&A — Gold Smith | 9 |
+| `RAG-App-with-Chatbot-Q&A---Gold-Smith.json` | Aplicação RAG Q&A — Gold Smith | 9 |
 | `RAG-with-database-vector.json` | RAG com banco de dados vetorial | 6 |
 | `RAG-App-save-Q&A---Gold-Smith.json` | Salvamento de Q&A em base vetorial — Gold Smith | 6 |
 | `Ingestion Insurances File Sub Workflow.json` | Ingestão de documentos de seguros em base vetorial (ChromaDB): a cada 10 horas lê os arquivos da pasta local, extrai o texto, divide em chunks e gera embeddings locais com Ollama. Sub-workflow de ingestão. | 14 |
@@ -150,12 +150,12 @@ A planilha de controle financeiro (`controle_financeiro`) deve seguir a estrutur
 
 | Workflow | Descrição | Nós |
 |----------|-----------|:---:|
-| `Pinnecode-send-email.json` | Envio de e-mail com Pinnecode + RAG | 9 |
+| `Pinecone-send-email.json` | Envio de e-mail com Pinecone + RAG | 9 |
 | `Agent-email.json` | Agente inteligente para processar e-mails | 5 |
-| `Receive-email-by-pinnecode.json` | Recebimento de e-mails via Pinnecode | 4 |
+| `Receive-email-by-pinecone.json` | Recebimento de e-mails via Pinecone | 4 |
 | `Send-To-email.json` | Envio simples de e-mail | 3 |
-| `Email-to-pinnecode.json` | Encaminhamento de e-mail para Pinnecode | 6 |
-| `Supornship-reply.json` | Resposta automática de suporte | 12 |
+| `Email-to-pinecone.json` | Encaminhamento de e-mail para Pinecone | 6 |
+| `Support-reply.json` | Resposta automática de suporte | 12 |
 
 ### MCP Integrations
 
